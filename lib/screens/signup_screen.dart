@@ -1,7 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:instagram/resources/auth_method.dart';
 import 'package:instagram/utils/colors.dart';
+import 'package:instagram/utils/utils.dart';
 import 'package:instagram/widgets/text_field_input.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -16,6 +20,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _bioController = TextEditingController();
+  Uint8List? _image;
+
+  void selectImage() async {
+    Uint8List im = await pickImage(ImageSource.gallery);
+    setState(() {
+      _image = im;
+    });
+  }
+
   @override
   void dispose() {
     // TODO: implement dispose
@@ -42,20 +55,25 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 color: primaryColor,
                 height: 64,
               ),
-              SizedBox(height:24),
+              SizedBox(height: 24),
               Stack(
                 children: [
-                  CircleAvatar(
-                    radius: 64,
-                    backgroundImage: NetworkImage(
-                      'https://images.pexels.com/photos/10402659/pexels-photo-10402659.jpeg',
-                    ),
-                  ),
+                  _image != null
+                      ? CircleAvatar(
+                          radius: 64,
+                          backgroundImage: MemoryImage(_image!),
+                        )
+                      : CircleAvatar(
+                          radius: 64,
+                          backgroundImage: NetworkImage(
+                            'https://static.vecteezy.com/system/resources/thumbnails/020/765/399/small/default-profile-account-unknown-icon-black-silhouette-free-vector.jpg',
+                          ),
+                        ),
                   Positioned(
                     bottom: -10,
                     left: 80,
                     child: IconButton(
-                      onPressed: () {},
+                      onPressed: selectImage,
                       icon: Icon(Icons.add_a_photo),
                     ),
                   ),
@@ -89,13 +107,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ),
               SizedBox(height: 24),
               InkWell(
-                onTap:() async{
-                 String res= await AuthMethod().signUpUser(
-                    email: _emailController.text, 
-                    password: _passwordController.text, 
-                    username: _usernameController.text, 
-                    bio: _bioController.text);
-                    print(res);
+                onTap: () async {
+                  String res = await AuthMethod().signUpUser(
+                    email: _emailController.text,
+                    password: _passwordController.text,
+                    username: _usernameController.text,
+                    bio: _bioController.text,
+                    file: _image!,
+                    
+                  );
+                  print(res);
                 },
                 child: Container(
                   child: Text("Sign up"),

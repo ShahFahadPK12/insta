@@ -13,7 +13,7 @@ class AuthMethod {
     required String password,
     required String username,
     required String bio,
-    // required Uint8List file,
+    required Uint8List file,
   }) async {
     String res = "Some error occurred";
     try {
@@ -26,22 +26,22 @@ class AuthMethod {
           password: password,
         );
         print(cred.user!.uid);
-        // await _fireStore.collection('users').doc(cred.user!.uid).set({
-        //   'username': username,
-        //   'email': email,
-        //   'uid': cred.user!.uid,
-        //   'bio': bio,
-        //   'followers': [],
-        //   'following': [],
-        // });
-
-        await _fireStore.collection('users').add({
+        await _fireStore.collection('users').doc(cred.user!.uid).set({
           'username': username,
+          'email': email,
           'uid': cred.user!.uid,
           'bio': bio,
           'followers': [],
           'following': [],
         });
+
+        // await _fireStore.collection('users').add({
+        //   'username': username,
+        //   'uid': cred.user!.uid,
+        //   'bio': bio,
+        //   'followers': [],
+        //   'following': [],
+        // });
         res = 'Success';
       }
     } catch (err) {
